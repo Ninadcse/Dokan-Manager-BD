@@ -292,3 +292,23 @@ $$;
 
 revoke all on function public.checkout_sale(uuid, jsonb, text, numeric, uuid, numeric) from public;
 grant execute on function public.checkout_sale(uuid, jsonb, text, numeric, uuid, numeric) to authenticated;
+
+-- Automatically enroll a shop owner as its owner member.
+create or replace function public.add_shop_owner_as_member()
+returns trigger
+language plpgsql
+security definer
+set search_path = public, pg_temp
+as $$
+begin
+  insert into public.shop_members(shop_id, user_id, role, is_active)
+  values (new.id, new.owner_id, 'owner', true)
+  on conflict (shop_id, user_id) do update set role = 'owner', is_active = true;
+  return new;
+end;
+$$;
+
+drop trigger if exists shops_add_owner_member on public.shops;
+create trigger shops_add_owner_member
+after insert on public.shops
+for each row execute function public.add_shop_owner_as_member();
