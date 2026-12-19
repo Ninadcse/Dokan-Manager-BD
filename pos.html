@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Dokan Manager BD — Grocery POS</title>
+<style>
+:root{font-family:Inter,system-ui,Arial,sans-serif;color:#17251f;background:#f3f6f4}*{box-sizing:border-box}body{margin:0}.top{background:#10372b;color:white;padding:15px 22px;display:flex;justify-content:space-between;align-items:center;gap:12px}.top a{color:#d9f6e8}.wrap{max-width:1400px;margin:auto;padding:20px}.card{background:white;border:1px solid #e1e9e4;border-radius:14px;padding:18px;box-shadow:0 5px 20px #102a2410}.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(320px,1fr);gap:18px}.field{display:grid;gap:6px;margin-bottom:12px}.field label{font-size:13px;font-weight:700;color:#53645b}.field input,.field select{width:100%;padding:12px;border:1px solid #ccd9d1;border-radius:9px;font:inherit}.btn{border:0;border-radius:9px;background:#167a55;color:white;padding:11px 15px;font-weight:700;cursor:pointer}.btn.secondary{background:#edf5f0;color:#176344}.btn:disabled{opacity:.5;cursor:not-allowed}.row{display:flex;gap:10px;align-items:center}.row>*{flex:1}.products{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px;margin-top:14px}.product{border:1px solid #e1e9e4;border-radius:10px;padding:12px;text-align:left;background:white;cursor:pointer}.product:hover{border-color:#167a55}.muted{color:#6b7b72;font-size:13px}.cartline{display:grid;grid-template-columns:1fr 74px 85px 30px;gap:8px;align-items:center;padding:11px 0;border-bottom:1px solid #edf1ee}.cartline input{width:100%;padding:7px;border:1px solid #ccd9d1;border-radius:7px}.totals{display:grid;gap:9px;margin:15px 0}.totalrow{display:flex;justify-content:space-between}.grand{font-size:22px;font-weight:850}.notice{padding:10px;border-radius:8px;background:#fff4db;color:#795600;margin:12px 0;font-size:13px}.hidden{display:none!important}.status{font-size:13px;color:#b42318;min-height:20px}.receipt{display:none}.receipt h2,.receipt p{text-align:center;margin:4px}.receipt table{width:100%;border-collapse:collapse;font-size:12px}.receipt td{padding:4px 0;border-bottom:1px dashed #bbb}.right{text-align:right}@media(max-width:850px){.grid{grid-template-columns:1fr}.wrap{padding:12px}.top{padding:13px}}@media print{body *{visibility:hidden!important}.receipt,.receipt *{visibility:visible!important}.receipt{display:block!important;position:absolute;left:0;top:0;width:72mm;padding:2mm;color:#000;font:12px monospace}.no-print{display:none!important}}
+</style>
+</head>
+<body>
+<header class="top"><strong>🟩 Dokan Manager BD · Grocery POS</strong><span><a href="./index.html">Back to dashboard</a></span></header>
+<main class="wrap">
+<section id="setup" class="card">
+<h2>Connect your shop database</h2>
+<p class="muted">Enter your Supabase project URL and public anon/publishable key. Never enter a service-role key here.</p>
+<div class="field"><label>Supabase Project URL</label><input id="projectUrl" placeholder="https://your-project.supabase.co"></div>
+<div class="field"><label>Supabase anon / publishable key</label><input id="publicKey" placeholder="eyJ... or sb_publishable_..."></div>
+<button class="btn" id="connect">Connect</button><p class="status" id="setupStatus"></p>
+</section>
+<section id="login" class="card hidden" style="max-width:480px;margin:20px auto">
+<h2>Cashier / owner sign in</h2><div class="field"><label>Email</label><input id="email" type="email" autocomplete="username"></div><div class="field"><label>Password</label><input id="password" type="password" autocomplete="current-password"></div><button class="btn" id="signIn">Sign in</button><p class="status" id="loginStatus"></p>
+</section>
+<section id="app" class="hidden">
+<div class="card" style="margin-bottom:16px"><div class="row"><div><strong id="shopName">Your shop</strong><div class="muted" id="userRole"></div></div><div class="field" style="margin:0"><label>Active shop</label><select id="shopSelect"></select></div><button class="btn secondary" id="refresh">Refresh</button><button class="btn secondary" id="signOut">Sign out</button></div></div>
+<div class="grid">
+<section class="card">
+<h2>Find or scan a product</h2><div class="field"><label>Barcode scanner / product search</label><input id="search" autofocus placeholder="Scan barcode and press Enter, or type product name"></div><p class="muted">Most USB scanners type into this field like a keyboard. Register each product barcode in inventory first.</p><div id="searchStatus" class="status"></div><div id="products" class="products"></div>
+</section>
+<section class="card">
+<h2>Current cart</h2><div id="cart"><p class="muted">No products added.</p></div>
+<div class="totals"><div class="totalrow"><span>Subtotal</span><strong id="subtotal">৳0.00</strong></div><div class="field"><label>Discount (৳)</label><input id="discount" type="number" min="0" step=".01" value="0"></div><div class="totalrow grand"><span>Total</span><strong id="total">৳0.00</strong></div></div>
+<div class="field"><label>Customer (required for due/partial payment)</label><select id="customer"><option value="">Walk-in customer</option></select></div>
+<div class="row"><div class="field"><label>Payment method</label><select id="method"><option value="cash">Cash</option><option value="card">Card</option><option value="bkash">bKash</option><option value="nagad">Nagad</option><option value="rocket">Rocket</option><option value="other">Other</option><option value="credit">Credit</option></select></div><div class="field"><label>Amount received (৳)</label><input id="paid" type="number" min="0" step=".01" placeholder="Full amount"></div></div>
+<button class="btn" style="width:100%" id="checkout" disabled>Complete sale</button><p class="status" id="checkoutStatus"></p>
+</section>
+</div></section>
+<section class="receipt" id="receipt"></section>
+</main>
+<script type="module" src="/pos.js"></script>
+</body></html>
