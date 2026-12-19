@@ -71,6 +71,33 @@ A scanner is generally plug-and-play as a keyboard. Receipt printing needs a pri
 - Test concurrent checkout, insufficient stock, partial payments, customer credit and RLS using separate shop accounts.
 - Review applicable Bangladesh VAT/tax and receipt requirements with a qualified local accountant.
 
+
+## 7. Use the new POS page
+
+The branch includes `pos.html` and `pos.js`. Vite is configured to build it as a second page, available at `/pos.html` after deployment. The dashboard also has an **Open Grocery POS** link.
+
+1. Apply migration `202612190001_grocery_pos_schema.sql`.
+2. Apply migration `202612190002_staff_role_permissions.sql`.
+3. Create an Auth user in Supabase.
+4. Create the shop row in `public.shops` with that Auth user's UUID as `owner_id`. The database trigger creates the owner membership.
+5. Open `/pos.html`, enter the Supabase project URL and public anon/publishable key, and sign in.
+6. Add products and their barcodes to `public.products` (or build the owner/manager inventory UI next). Cashiers can read products and customers and perform checkout; only owners/managers can change the product catalog under the second migration.
+7. Connect a USB HID scanner, click the barcode/search box, and scan. Test with one known product barcode.
+8. Connect and install the 80mm printer's Windows driver. After a sale, choose **Print last receipt** and select the thermal printer in the browser print dialog. Set paper width to 80mm (receipt content uses a 72mm printable width where supported).
+
+The POS stores the public Supabase URL/key in that browser's local storage. This key is intended to be public and relies on RLS for protection. Never use a service-role key in the page.
+
+## 8. Hardware limitations in this first release
+
+- USB keyboard-wedge scanners are supported by the barcode input; scanner configuration may need an Enter suffix.
+- Receipt printing uses the browser's print dialog. Silent printing is not implemented.
+- A cash drawer does not automatically open from ordinary browser printing. Use a printer with a compatible cash-drawer kick port and a tested ESC/POS local print bridge/native POS integration before enabling automatic drawer opening.
+- No real bKash/Nagad/Rocket gateway is connected; those options only record the payment method.
+
+## 9. Not production-ready yet
+
+The POS page is an integration starter, not a certified/fully tested POS. The existing dashboard inventory and admin page still use localStorage/demo data. The POS page requires the two SQL migrations and an existing Supabase shop membership. Test in a separate test shop before using real sales. The current SQL checkout function should be reviewed and tested for duplicate product IDs in one RPC payload before production. Backups, password reset, cashier account provisioning UI, refunds/returns, audit review and a full security review remain outstanding.
+
 ## Current status
 
-This is a backend schema and atomic checkout foundation only. The existing `index.html` and `admin.html` still use browser localStorage and demo credentials. Do not use them for real customer data or live financial records until the frontend integration, secure admin authentication, role enforcement, testing and deployment are complete.
+The grocery POS page and role-policy migration are now present on the development branch. The page has not been tested against a live Supabase project or physical printer. Do not use it for real customer data or live financial records until database migrations, frontend authentication, hardware tests, backup/restore, and security review are complete.
