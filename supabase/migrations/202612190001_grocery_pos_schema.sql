@@ -212,6 +212,14 @@ begin
   if jsonb_typeof(p_items) <> 'array' or jsonb_array_length(p_items) = 0 then
     raise exception 'Cart is empty';
   end if;
+  if exists (
+    select 1
+    from jsonb_array_elements(p_items) as item(value)
+    group by item.value->>'product_id'
+    having count(*) > 1
+  ) then
+    raise exception 'Cart contains duplicate product lines; combine quantities before checkout';
+  end if;
   if p_discount < 0 then raise exception 'Discount cannot be negative'; end if;
   if v_method not in ('cash','card','bkash','nagad','rocket','other','credit') then
     raise exception 'Unsupported payment method';
